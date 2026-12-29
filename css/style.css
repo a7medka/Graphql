@@ -309,7 +309,10 @@ dd {
   max-width: 340px;
 }
 
-/* Graph colors (these win over the ones in graphs.js) */
+/* Graph colors */
+#xp-graph text {
+  font-size: 16px;
+}
 #xp-graph line {
   stroke: var(--line);
 }
@@ -338,11 +341,17 @@ dd {
     font-size: 18px;
   }
   header {
+    display: flex;
+    justify-content: space-between;
     gap: 12px;
+    padding: 0 12px;
     font-size: 15px;
   }
   #logout {
-    right: 10px;
+    position: static;
+  }
+  .intro {
+    padding: 0 16px;
   }
   #login-form {
     top: 88px;

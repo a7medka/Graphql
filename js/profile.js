@@ -13,7 +13,7 @@ function toKB(xp) {
   return `${Math.round(xp / 1000)} kB`;
 }
 
-// hekper: { type: "skill_go", amount: 55 } to "go 55%"
+// helper: { type: "skill_go", amount: 55 } to "go 55%"
 function formatSkill(skill) {
   if (!skill) return "None";
   return `${skill.type.replace("skill_", "")} ${skill.amount}%`;
@@ -22,7 +22,7 @@ function formatSkill(skill) {
 export async function loadProfile() {
   // Username and audits
   const userData = await query(
-    `{ user { id login auditRatio totalUp totalDown } }`,
+    `{ user { login auditRatio totalUp totalDown } }`,
   );
   const user = userData.user[0];
 

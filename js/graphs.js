@@ -53,7 +53,6 @@ export function drawXpGraph(svg, transactions) {
       y1: padding,
       x2: x,
       y2: height - padding,
-      stroke: "#14242b26",
     });
     addShape(
       svg,
@@ -73,9 +72,7 @@ export function drawXpGraph(svg, transactions) {
   addShape(svg, "polyline", {
     points,
     fill: "none",
-    stroke: "#c8202f",
     "stroke-width": 4,
-    pathLength: 1, // lets the CSS animate the line being drawn
     class: "xp-line",
   });
 
@@ -85,7 +82,6 @@ export function drawXpGraph(svg, transactions) {
       cx: getX(d.date),
       cy: getY(d.total),
       r: 4,
-      fill: "#c8202f",
     });
     addShape(
       dot,
@@ -113,12 +109,11 @@ export function drawAuditDonut(svg, done, received, ratio) {
   const ring = { cx: 100, cy: 100, r: 70, fill: "none", "stroke-width": 25 };
 
   // 1. Full ring = received
-  addShape(svg, "circle", { ...ring, stroke: "#0f7173" });
+  addShape(svg, "circle", ring);
 
   // 2. Partial ring on top = done
   addShape(svg, "circle", {
     ...ring,
-    stroke: "#c8202f",
     pathLength: 100,
     "stroke-dasharray": `${donePercent} 100`,
     transform: "rotate(-90 100 100)",
@@ -141,13 +136,13 @@ export function drawAuditDonut(svg, done, received, ratio) {
   addShape(
     svg,
     "text",
-    { x: 210, y: 90, fill: "#c8202f" },
+    { x: 210, y: 90 },
     `Done: ${Math.round(done / 1000)} kB`,
   );
   addShape(
     svg,
     "text",
-    { x: 210, y: 120, fill: "#0f7173" },
+    { x: 210, y: 120 },
     `Received: ${Math.round(received / 1000)} kB`,
   );
 }
