@@ -63,7 +63,8 @@ export function drawXpGraph(svg, transactions) {
         "text-anchor": "middle",
         "font-size": 11,
       },
-      m.toLocaleDateString("en", { month: "short", year: "2-digit" }),
+      // "Mar '26"
+      `${m.toLocaleDateString("en", { month: "short" })} '${String(m.getFullYear()).slice(-2)}`,
     );
   });
 
