@@ -1,78 +1,60 @@
 import { login, logout, getToken } from "./auth.js";
-import { query } from "./api.js";
-import { drawXpGraph, drawAuditDonut } from "./graphs.js";
-
-const MODULE_PATH = "/bahrain/bh-module";
+import { startDuck, turnDuck } from "./duck.js";
+import { loadProfile } from "./profile.js";
 
 const loginView = document.getElementById("login-view");
 const profileView = document.getElementById("profile-view");
 const form = document.getElementById("login-form");
 const errorText = document.getElementById("login-error");
+const tabs = document.querySelectorAll(".tab");
+const turnLeft = document.getElementById("turn-left");
+const turnRight = document.getElementById("turn-right");
+const pageFront = document.getElementById("page-front");
+const pageLeft = document.getElementById("page-left");
+const pageRight = document.getElementById("page-right");
+
+const VIEWS = ["left", "front", "right"];
 
 function showLogin(message = "") {
   profileView.hidden = true;
   loginView.hidden = false;
   errorText.textContent = message;
+
+  // Puts the duck beside the form, looking towards it
+  document.body.dataset.view = "login";
+  turnDuck("login");
 }
 
-// Puts text inside the element with this id
-function setText(id, text) {
-  document.getElementById(id).textContent = text;
+// Shows "left", "front" or "right". The CSS reads data-view and moves everything
+function showView(view) {
+  document.body.dataset.view = view;
+  turnDuck(view);
+
+  tabs.forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.go === view);
+    tab.setAttribute("aria-pressed", tab.dataset.go === view);
+  });
+
+  turnLeft.disabled = view === "left";
+  turnRight.disabled = view === "right";
+
+  // A hidden page can't be clicked, focused or read
+  pageFront.inert = view !== "front";
+  pageLeft.inert = view !== "left";
+  pageRight.inert = view !== "right";
 }
 
+// Moves one step: -1 = left, 1 = right
+function turn(step) {
+  const next = VIEWS[VIEWS.indexOf(document.body.dataset.view) + step];
+  if (next) showView(next);
+}
+
+// hides login and shows the front view of the profile
 async function showProfile() {
-  // Username and audit ratio
-  const userData = await query(
-    `{ user { id login auditRatio totalUp totalDown} }`,
-  );
-  const user = userData.user[0];
+  await loadProfile();
 
-  // Total XP
-  const xpData = await query(`{
-    transaction_aggregate(
-      where: { type: { _eq: "xp" }, event: { path: { _eq: "${MODULE_PATH}" } } }
-    ) {
-      aggregate { sum { amount } }
-    }
-  }`);
-  const totalXp = xpData.transaction_aggregate.aggregate.sum.amount ?? 0;
-
-  // Current level = the highest level reached
-  const levelData = await query(`{
-    transaction(
-      where: { type: { _eq: "level" }, event: { path: { _eq: "${MODULE_PATH}" } } }
-      order_by: { amount: desc }
-      limit: 1
-    ) {
-      amount
-    }
-  }`);
-  const level = levelData.transaction[0]?.amount ?? 0;
-
-  // Put everything on the page
-  setText("user-login", user.login);
-  setText("audit-ratio", (user.auditRatio ?? 0).toFixed(2));
-  setText("total-xp", `${Math.round(totalXp / 1000)} kB`);
-  setText("level", level);
-
-  const xpHistory = await query(`{
-  transaction(
-    where: { type: { _eq: "xp" }, event: { path: { _eq: "${MODULE_PATH}" } } }
-    order_by: { createdAt: asc }
-  ) {
-    amount
-    createdAt
-    object { name }
-  }
-}`);
-  drawXpGraph(document.getElementById("xp-graph"), xpHistory.transaction);
-  drawAuditDonut(
-    document.getElementById("audit-graph"),
-    user.totalUp ?? 0,
-    user.totalDown ?? 0,
-    user.auditRatio ?? 0,
-  );
-
+  showView("front");
   loginView.hidden = true;
   profileView.hidden = false;
 }
@@ -95,7 +77,27 @@ document.getElementById("logout").addEventListener("click", () => {
   showLogin();
 });
 
-// When the page opens
+// Turn with the header, the arrows on screen or the arrow keys
+tabs.forEach((tab) =>
+  tab.addEventListener("click", () => showView(tab.dataset.go)),
+);
+turnLeft.addEventListener("click", () => turn(-1));
+turnRight.addEventListener("click", () => turn(1));
+
+document.addEventListener("keydown", (event) => {
+  if (profileView.hidden) return;
+  if (event.key === "ArrowLeft") turn(-1);
+  if (event.key === "ArrowRight") turn(1);
+});
+
+// The page still works if 3D fails
+const duckCanvas = document.getElementById("duck");
+startDuck(duckCanvas).catch((err) => {
+  console.error(err);
+  duckCanvas.hidden = true;
+});
+
+// requires login if there is no token, otherwise shows the profile
 if (getToken()) {
   showProfile().catch((err) => {
     console.error(err);

@@ -1,0 +1,390 @@
+/* Colors: change them here and the page updates */
+:root {
+  --text: #fff6ef;
+  --accent: #ffd27d;
+  --pink: #ff8fc4;
+  --dark: #272538;
+  --line: #ffffff40;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  /* purple: top, middle, bottom */
+  background: linear-gradient(#583d66, #60416b 50%, #6b4674) fixed;
+  --turn: 0; /* -1 = left page, 0 = front, 1 = right page */
+}
+body[data-view="login"],
+body[data-view="left"] {
+  --turn: -1;
+}
+body[data-view="right"] {
+  --turn: 1;
+}
+
+h1,
+h2,
+p,
+dt,
+dd,
+button {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+h1,
+h2 {
+  margin: 0 0 8px;
+}
+h2 {
+  font-size: 20px;
+}
+input,
+button {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  background: none;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Login ---------- */
+.login-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 56px;
+  line-height: 56px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--dark);
+}
+/* The form sits where the stat table goes, with the duck on the right */
+#login-form {
+  position: absolute;
+  top: 50%;
+  left: 12vw;
+  z-index: 2;
+  display: grid;
+  width: min(420px, 34vw);
+  transform: translateY(-50%);
+}
+#login-form h1 {
+  margin-bottom: 28px;
+  font-size: clamp(56px, 11vh, 92px);
+  line-height: 1;
+}
+#login-form label {
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+#login-form input {
+  margin-bottom: 24px;
+  padding: 8px 2px;
+  font-size: 24px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid #ffffff80;
+  border-radius: 0;
+}
+#login-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+/* Stops the browser from painting saved logins white or blue */
+#login-form input:autofill {
+  -webkit-text-fill-color: var(--text);
+  box-shadow: inset 0 0 0 99px #60416b;
+}
+#login-form button {
+  padding: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  background: var(--accent);
+}
+#login-form button:hover {
+  background: var(--text);
+}
+#login-error {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  text-transform: none;
+  color: #ffc2d6;
+}
+
+/* ---------- Header ---------- */
+/* Equal side columns keep the middle one exactly in the center */
+header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 34px;
+  height: 56px;
+  background: var(--dark);
+}
+header button {
+  padding: 0 2px;
+  opacity: 0.75;
+  border-bottom: 3px solid transparent;
+}
+header button:hover {
+  opacity: 1;
+}
+.tab[data-go="left"] {
+  justify-self: end;
+}
+.tab[data-go="right"] {
+  justify-self: start;
+}
+.tab.active {
+  opacity: 1;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#logout {
+  position: absolute;
+  right: 24px;
+  height: 100%;
+}
+
+/* ---------- Arrows ---------- */
+.arrow {
+  position: absolute;
+  top: calc(50% - 40px);
+  z-index: 3;
+  width: 56px;
+  height: 80px;
+  font-size: 70px;
+  line-height: 60px;
+  opacity: 0.85;
+}
+.arrow:hover {
+  opacity: 1;
+  color: var(--accent);
+}
+.arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.arrow-left {
+  left: 12px;
+}
+.arrow-right {
+  right: 12px;
+}
+
+/* ---------- Duck ---------- */
+.duck {
+  --size: min(64vh, 44vw);
+  position: absolute;
+  bottom: 2vh;
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  /* on the right page it moves left, on the left page it moves right */
+  transform: translateX(calc(var(--turn) * -24vw));
+  transition: transform 0.7s ease;
+}
+
+/* ---------- Main page ---------- */
+.intro {
+  position: absolute;
+  inset: calc(56px + 6vh) 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 40px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+body[data-view="front"] .intro {
+  opacity: 1;
+}
+.intro h1 {
+  width: 100%;
+  font-size: clamp(44px, 10vh, 92px);
+  line-height: 1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.intro p {
+  margin: 0;
+}
+.intro strong {
+  margin-left: 6px;
+  font-size: 32px;
+  color: var(--accent);
+}
+
+/* ---------- Side pages ---------- */
+.page {
+  position: absolute;
+  top: 56px;
+  bottom: 0;
+  z-index: 2;
+  width: 40vw;
+  padding: 5vh 0;
+  overflow-y: auto;
+  opacity: 0;
+  transition:
+    transform 0.5s ease,
+    opacity 0.3s;
+}
+.page-left {
+  left: 7vw;
+  transform: translateX(-60px);
+}
+.page-right {
+  right: 7vw;
+  transform: translateX(60px);
+}
+body[data-view="left"] .page-left,
+body[data-view="right"] .page-right {
+  opacity: 1;
+  transform: none;
+}
+
+/* Stat table */
+.name {
+  padding-bottom: 8px;
+  font-size: 34px;
+  border-bottom: 2px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+dl {
+  margin: 0;
+}
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line);
+}
+dd {
+  margin: 0;
+  text-align: right;
+}
+.icon {
+  width: 30px;
+  height: 30px;
+  margin: -6px 0 -6px 4px;
+  vertical-align: middle;
+}
+
+/* Hollow graph boxes */
+.box {
+  padding: 14px 18px;
+  border: 1px solid #ffffff70;
+}
+.box + .box {
+  margin-top: 18px;
+}
+.box svg {
+  display: block;
+  width: 100%;
+  fill: var(--text);
+}
+#audit-graph {
+  max-width: 340px;
+}
+
+/* Graph colors (these win over the ones in graphs.js) */
+#xp-graph line {
+  stroke: var(--line);
+}
+#xp-graph circle {
+  fill: var(--accent);
+}
+.xp-line {
+  stroke: var(--accent);
+}
+#audit-graph circle:first-of-type {
+  stroke: var(--pink);
+}
+#audit-graph circle:last-of-type {
+  stroke: var(--accent);
+}
+#audit-graph text:nth-of-type(2) {
+  fill: var(--accent);
+}
+#audit-graph text:nth-of-type(3) {
+  fill: var(--pink);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 800px) {
+  body {
+    font-size: 18px;
+  }
+  header {
+    gap: 12px;
+    font-size: 15px;
+  }
+  #logout {
+    right: 10px;
+  }
+  #login-form {
+    top: 88px;
+    left: 28px;
+    right: 28px;
+    width: auto;
+    transform: none;
+  }
+  .duck {
+    --size: 88vw;
+    bottom: 10vh;
+    transform: none;
+  }
+  body[data-view="login"] .duck {
+    --size: min(80vw, 100vh - 480px);
+    bottom: 2vh;
+  }
+  body[data-view="left"] .duck,
+  body[data-view="right"] .duck {
+    opacity: 0;
+  } /* no room beside the content */
+  .page {
+    top: 56px;
+    width: auto;
+    left: 52px;
+    right: 52px;
+    padding: 24px 0;
+  }
+  .arrow {
+    width: 44px;
+  }
+  .arrow-left {
+    left: 4px;
+  }
+  .arrow-right {
+    right: 4px;
+  }
+}
+
+/* Respect people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

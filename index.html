@@ -3,12 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Profile</title>
+    <title>Graphql</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/style.css" />
   </head>
-  <body>
+  <body data-view="front">
+    <!-- js/duck.js draws the 3D duck here. Both screens share it -->
+    <canvas class="duck" id="duck" role="img" aria-label="3D rubber duck"></canvas>
+
     <main id="login-view" hidden>
-      <h1>Sign in</h1>
+      <div class="login-bar">Reboot Talent</div>
       <form id="login-form">
+        <h1>Sign in</h1>
         <label for="identifier">Username or email</label>
         <input id="identifier" autocomplete="username" required />
 
@@ -20,21 +29,56 @@
           required
         />
 
-        <button type="submit">Sign in</button>
+        <button type="submit">View my profile</button>
         <p id="login-error" role="alert"></p>
       </form>
     </main>
 
     <main id="profile-view" hidden>
-      <button id="logout">Log out</button>
-      <h1>Welcome, <span id="user-login"></span></h1>
-      <p>Total XP: <span id="total-xp"></span></p>
-      <p>Level: <span id="level"></span></p>
-      <p>Audit ratio: <span id="audit-ratio"></span></p>
-      <h2>XP over time</h2>
-      <svg id="xp-graph" viewBox="0 0 600 300" width="600"></svg>
-      <h2>Audits done vs received</h2>
-      <svg id="audit-graph" viewBox="0 0 400 200" width="400"></svg>
+      <header>
+        <button class="tab" data-go="left">Stats</button>
+        <button class="tab" data-go="front">Reboot Talent</button>
+        <button class="tab" data-go="right">Progress</button>
+        <button id="logout">Log out</button>
+      </header>
+
+      <button class="arrow arrow-left" id="turn-left" aria-label="Turn left">&#8249;</button>
+      <button class="arrow arrow-right" id="turn-right" aria-label="Turn right">&#8250;</button>
+
+      <!-- Main page: the important info -->
+      <section class="intro" id="page-front">
+        <h1 id="front-login"></h1>
+        <p>Level <strong id="front-level"></strong></p>
+        <p>Audit ratio <strong id="front-ratio"></strong></p>
+      </section>
+
+      <!-- Left page: the stat table -->
+      <section class="page page-left" id="page-left">
+        <h2 class="name" id="user-login"></h2>
+        <dl>
+          <div><dt>Criminal profile</dt><dd>Full-stack developer <img class="icon" src="assets/devil-emoji.png" alt="" /></dd></div>
+          <div><dt>Level</dt><dd id="level"></dd></div>
+          <div><dt>Total XP</dt><dd id="total-xp"></dd></div>
+          <div><dt>Last passed</dt><dd id="last-passed"></dd></div>
+          <div><dt>Audit ratio</dt><dd id="audit-ratio"></dd></div>
+          <div><dt>Sleep</dt><dd>Deprived</dd></div>
+          <div><dt>Nutrition</dt><dd>Hungry</dd></div>
+          <div><dt>Calories</dt><dd>Calorie deficit</dd></div>
+          <div><dt>Strength</dt><dd id="strength"></dd></div>
+        </dl>
+      </section>
+
+      <!-- Right page: the graphs -->
+      <section class="page page-right" id="page-right">
+        <div class="box">
+          <h2>XP over time</h2>
+          <svg id="xp-graph" viewBox="0 0 600 300"></svg>
+        </div>
+        <div class="box">
+          <h2>Audits done vs received</h2>
+          <svg id="audit-graph" viewBox="0 0 400 200"></svg>
+        </div>
+      </section>
     </main>
 
     <script type="module" src="js/main.js"></script>

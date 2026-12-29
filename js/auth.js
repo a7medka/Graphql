@@ -11,7 +11,10 @@ export async function login(identifier, password) {
     headers: { Authorization: `Basic ${encoded}` },
   });
 
-  // Stop if the login failed
+  if (res.status >= 500) {
+    throw new Error("Server error. Try again later.");
+  }
+  // stops if details are wrong
   if (!res.ok) {
     throw new Error("Invalid username/email or password.");
   }
